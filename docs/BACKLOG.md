@@ -115,6 +115,14 @@
       Tippen → `MainActivity` mit `EXTRA_OPEN_TOOL=WX` (launchMode singleTop, `onNewIntent`).
       Datensicherheit unverändert (nur Abruf vom eigenen Server, keine Nutzerdaten).
       **Nicht auf Gerät getestet** – Widget-Darstellung/Größen im internen Test prüfen.
+- [x] **Offline-Analyse: alle DXCC-Gebiete** in v1.19.1 (38), 09.12.2026 (Testbefund: YB7ONC im DX-Cluster
+      „Land unbekannt“). Vorher nur ~45 Präfixe hart codiert. Jetzt `assets/dxcc.csv` aus AD1C cty.csv
+      (country-files.com, MIT-Lizenz → `assets/cty-LICENSE.txt` + Hinweis unter Einstellungen),
+      Generator `tools/gen_dxcc.py` (ISO-Zuordnung via /usr/share/zoneinfo/iso3166.tab + Aliasliste),
+      Parser `data/analyzer/Dxcc.kt` (exakte Calls vor längstem Präfix, Zonen-Overrides, Zonen nur wenn
+      eindeutig). Geprüft per Python-Port (YB, VK4, VE2, 9M6, UA2, KH6, 4U1UN …).
+      **Pflege:** cty.csv wird ca. monatlich aktualisiert → vor größeren Releases
+      `python3 tools/gen_dxcc.py` laufen lassen und dxcc.csv mitcommitten.
 - [ ] Ideen: Logbuch ausbauen (QSO bearbeiten, ADIF-Import, Filter), Rufzeichen per „Teilen“ nachschlagen,
       RBN-Spots (HamQTH API v2) im DX-Cluster.
 
