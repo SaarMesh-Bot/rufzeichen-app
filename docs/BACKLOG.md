@@ -104,6 +104,20 @@
 
 ## Offen – Werkzeuge / Funktionen
 
+- [x] **DX-Cluster** in v1.19.0 (37), 09.12.2026: Werkzeuge → „DX-Cluster“ (2. Karte).
+      Backend `GET /api/v1/dxcluster?band=&mode=&cont=&call=&limit=` (`/opt/hamapi/app/dxcluster.py`,
+      Tests `tests/test_dxcluster.py`): HamQTH API v2 (`/api/v2/spots`, frei, kein Key; HamQTH bittet um
+      ≥15 s Abstand und Quellenangabe „Data provided by HamQTH.com“) → 1 Abruf/min, rollendes Fenster
+      30 min (max. 2000 Spots), Filter serverseitig. App: `DxClusterDataSource.kt`, `ui/tools/DxClusterScreen.kt`,
+      Auto-Refresh 60 s, Tippen → Rufzeichen-Detail (`openCallsign` mit „nicht gefunden“-Toast).
+- [x] **Funkwetter-Widget** in v1.19.0 (37): `widget/PropagationWidget.kt` (AppWidgetProvider + RemoteViews,
+      keine Glance-Abhängigkeit), `updatePeriodMillis` 30 min, letzter Stand in SharedPreferences gecacht,
+      Tippen → `MainActivity` mit `EXTRA_OPEN_TOOL=WX` (launchMode singleTop, `onNewIntent`).
+      Datensicherheit unverändert (nur Abruf vom eigenen Server, keine Nutzerdaten).
+      **Nicht auf Gerät getestet** – Widget-Darstellung/Größen im internen Test prüfen.
+- [ ] Ideen: Logbuch ausbauen (QSO bearbeiten, ADIF-Import, Filter), Rufzeichen per „Teilen“ nachschlagen,
+      RBN-Spots (HamQTH API v2) im DX-Cluster.
+
 - [x] **Funkwetter** in v1.17.0 (34), 15.11.2026: Werkzeuge → „Funkwetter“ (erste Karte).
       Backend-Endpunkt `GET /api/v1/propagation` (`/opt/hamapi/app/propagation.py` auf bold-wright,
       Tests in `tests/test_propagation.py`): N0NBH `hamqsl.com/solarxml.php` (Nutzung erlaubt, Credit
