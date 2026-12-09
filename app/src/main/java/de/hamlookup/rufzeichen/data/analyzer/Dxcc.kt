@@ -59,19 +59,23 @@ object Dxcc {
         synchronized(this) {
             if (loaded) return
             val ctx = appContext ?: return
-            runCatching {
+            try {
                 ctx.assets.open("dxcc.csv").bufferedReader(Charsets.UTF_8).useLines { lines ->
-                    lines.forEach { parseLine(it) }
+                    lines.forEach { line -> try { parseLine(line) } catch (_: Throwable) { } }
                 }
+            } catch (_: Throwable) {
+                // Missing/corrupt asset: analysis falls back to "country unknown".
             }
             loaded = true
         }
     }
 
-    private val TOKEN_RE = Regex("""^(=?)([A-Z0-9/]+)(.*)$""")
-    private val CQ_RE = Regex("""\((\d+)\)""")
-    private val ITU_RE = Regex("""\[(\d+)]""")
-    private val CONT_RE = Regex("""\{([A-Z]{2})}""")
+    // All metacharacters escaped explicitly: Android's ICU regex engine is stricter
+    // than the JVM's (an unescaped "]" or "}" can fail at class-init time = crash on start).
+    private val TOKEN_RE by lazy { Regex("""^(=?)([A-Z0-9/]+)(.*)$""") }
+    private val CQ_RE by lazy { Regex("""\(([0-9]+)\)""") }
+    private val ITU_RE by lazy { Regex("""\[([0-9]+)\]""") }
+    private val CONT_RE by lazy { Regex("""\{([A-Z][A-Z])\}""") }
 
     internal fun parseLine(line: String) {
         if (line.isBlank() || line.startsWith("#")) return
@@ -102,7 +106,13 @@ object Dxcc {
     }
 
     /** Resolve a call sign or bare prefix (e.g. "YB7ONC", "EA8", "VP8/G"). */
-    fun lookup(call: String): Match? {
+    fun lookup(call: String): Match? = try {
+        lookupInternal(call)
+    } catch (_: Throwable) {
+        null
+    }
+
+    private fun lookupInternal(call: String): Match? {
         ensureLoaded()
         val c = call.trim().uppercase()
         if (c.isEmpty()) return null
@@ -163,7 +173,13 @@ object Dxcc {
 
     private fun german(): Boolean = Locale.getDefault().language != "en"
 
-    fun displayName(e: Entity): String {
+    fun displayName(e: Entity): String = try {
+        displayNameInternal(e)
+    } catch (_: Throwable) {
+        e.nameEn
+    }
+
+    private fun displayNameInternal(e: Entity): String {
         SPECIAL_NAMES[e.primaryPrefix]?.let { (de, en) -> return if (german()) de else en }
         if (e.iso.isNotEmpty()) {
             val lang = if (german()) Locale.GERMAN else Locale.ENGLISH

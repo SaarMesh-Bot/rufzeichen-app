@@ -31,8 +31,14 @@ class RufzeichenApplication : Application() {
         }
 
         // DXCC country file: register and pre-parse off the main thread.
-        de.hamlookup.rufzeichen.data.analyzer.Dxcc.init(this)
-        Thread { de.hamlookup.rufzeichen.data.analyzer.Dxcc.ensureLoaded() }.start()
+        try {
+            de.hamlookup.rufzeichen.data.analyzer.Dxcc.init(this)
+            Thread {
+                try { de.hamlookup.rufzeichen.data.analyzer.Dxcc.ensureLoaded() } catch (_: Throwable) { }
+            }.start()
+        } catch (_: Throwable) {
+            // Never let the optional country file prevent the app from starting.
+        }
 
         val db = AppDatabase.get(this)
         settingsRepository = SettingsRepository(this)
