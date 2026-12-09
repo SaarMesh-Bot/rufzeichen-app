@@ -121,6 +121,10 @@
       Generator `tools/gen_dxcc.py` (ISO-Zuordnung via /usr/share/zoneinfo/iso3166.tab + Aliasliste),
       Parser `data/analyzer/Dxcc.kt` (exakte Calls vor längstem Präfix, Zonen-Overrides, Zonen nur wenn
       eindeutig). Geprüft per Python-Port (YB, VK4, VE2, 9M6, UA2, KH6, 4U1UN …).
+      **v1.19.1 (38) stürzte beim Start ab** (interner Test, 09.12.2026): `Regex("\{([A-Z]{2})}")` – JVM ok,
+      Androids ICU: U_REGEX_RULE_SYNTAX → ExceptionInInitializerError in Application.onCreate.
+      Behoben in **v1.19.2 (39)**: Metazeichen maskiert, Regex lazy, Dxcc komplett try/catch-gesichert.
+      **Vor jedem Release:** `python3 tools/check_regex_icu.py` (kompiliert alle Kotlin-Regex mit libicu).
       **Pflege:** cty.csv wird ca. monatlich aktualisiert → vor größeren Releases
       `python3 tools/gen_dxcc.py` laufen lassen und dxcc.csv mitcommitten.
 - [ ] Ideen: Logbuch ausbauen (QSO bearbeiten, ADIF-Import, Filter), Rufzeichen per „Teilen“ nachschlagen,
