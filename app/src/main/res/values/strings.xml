@@ -9,4 +9,6 @@
     <string name="source_bnetza">BNetzA</string>
     <string name="source_hamqth">HamQTH</string>
     <string name="source_offline">Offline-Analyse</string>
+    <string name="widget_propagation_label">Funkwetter</string>
+    <string name="widget_propagation_desc">Funkwetter · Propagation: SFI, K/A, KW-Bänder</string>
 </resources>

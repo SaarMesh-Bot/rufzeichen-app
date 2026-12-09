@@ -71,14 +71,19 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-private enum class ToolPage { HUB, WX, LOC, CALC, REF, BANDS, LOG, RPT }
+enum class ToolPage { HUB, WX, DX, LOC, CALC, REF, BANDS, LOG, RPT }
 
 private fun String.toNum(): Double? = trim().replace(',', '.').toDoubleOrNull()
 private fun fmt(v: Double, dec: Int = 2): String = "%.${dec}f".format(Locale.US, v)
 
 @Composable
-fun ToolsScreen(viewModel: ToolsViewModel) {
-    var page by remember { mutableStateOf(ToolPage.HUB) }
+fun ToolsScreen(
+    viewModel: ToolsViewModel,
+    initialPage: ToolPage = ToolPage.HUB,
+    pageKey: Int = 0,
+    onOpenCallsign: (String) -> Unit = {}
+) {
+    var page by remember(initialPage, pageKey) { mutableStateOf(initialPage) }
     BackHandler(enabled = page != ToolPage.HUB) { page = ToolPage.HUB }
 
     Column(Modifier.fillMaxSize()) {
@@ -98,6 +103,7 @@ fun ToolsScreen(viewModel: ToolsViewModel) {
                         ToolPage.LOG -> Loc.toolLog
                         ToolPage.RPT -> Loc.toolRpt
                         ToolPage.WX -> Loc.toolWx
+                        ToolPage.DX -> Loc.toolDx
                         ToolPage.LOC -> Loc.toolLoc
                         else -> Loc.toolsTitle
                     },
@@ -114,6 +120,7 @@ fun ToolsScreen(viewModel: ToolsViewModel) {
             ToolPage.LOG -> LogbookScreen(viewModel)
             ToolPage.RPT -> RepeaterSearchScreen(viewModel)
             ToolPage.WX -> PropagationScreen(viewModel)
+            ToolPage.DX -> DxClusterScreen(viewModel, onOpenCallsign)
             ToolPage.LOC -> LocatorToolsScreen(viewModel)
         }
     }
@@ -126,6 +133,7 @@ private fun Hub(onOpen: (ToolPage) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         HubCard(Loc.toolWx, Loc.toolWxSub) { onOpen(ToolPage.WX) }
+        HubCard(Loc.toolDx, Loc.toolDxSub) { onOpen(ToolPage.DX) }
         HubCard(Loc.toolLoc, Loc.toolLocSub) { onOpen(ToolPage.LOC) }
         HubCard(Loc.toolCalc, Loc.toolCalcSub) { onOpen(ToolPage.CALC) }
         HubCard(Loc.toolRef, Loc.toolRefSub) { onOpen(ToolPage.REF) }

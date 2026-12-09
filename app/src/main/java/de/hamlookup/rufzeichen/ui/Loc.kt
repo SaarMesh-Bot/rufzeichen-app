@@ -354,6 +354,38 @@ object Loc {
     val toolRpt get() = s("Relais in der Nähe", "Repeaters nearby")
     val toolRptSub get() = s("Link zur Umkreissuche auf repeatermap.de", "Link to the radius search on repeatermap.de")
 
+    // ---- DX-Cluster ----------------------------------------------------------------
+    val toolDx get() = s("DX-Cluster", "DX cluster")
+    val toolDxSub get() = s("Wer gerade wo aktiv ist – nach Band, Betriebsart, Kontinent", "Who is on the air now – by band, mode, continent")
+    val dxAllBands get() = s("Alle Bänder", "All bands")
+    fun dxMode(m: String?) = when (m?.uppercase()) {
+        null -> s("Alle Betriebsarten", "All modes")
+        "DIGI" -> s("Digital", "Digital")
+        else -> m
+    }
+    fun dxCont(c: String?) = when (c?.uppercase()) {
+        null -> s("Alle Kontinente", "All continents")
+        "EU" -> s("Europa", "Europe")
+        "AF" -> s("Afrika", "Africa")
+        "AS" -> s("Asien", "Asia")
+        "NA" -> s("Nordamerika", "North America")
+        "SA" -> s("Südamerika", "South America")
+        "OC" -> s("Ozeanien", "Oceania")
+        else -> c
+    }
+    fun dxCount(n: Int, minutes: Int) = s("$n Spots · letzte $minutes min", "$n spots · last $minutes min")
+    val dxLoading get() = s("Lade Spots …", "Loading spots …")
+    val dxError get() = s("DX-Cluster konnte nicht geladen werden. Bitte Internetverbindung prüfen.",
+        "Could not load the DX cluster. Please check your connection.")
+    val dxEmpty get() = s("Keine Spots für diesen Filter in den letzten 30 Minuten.",
+        "No spots for this filter in the last 30 minutes.")
+    val dxTapHint get() = s("Tippe auf einen Spot, um das Rufzeichen nachzuschlagen. Aktualisiert sich jede Minute.",
+        "Tap a spot to look up the call sign. Refreshes every minute.")
+    fun dxSource(name: String) = s("Daten: $name", "Data provided by $name")
+    fun dxAge(min: Long) = if (min < 1) s("gerade", "now") else s("vor $min min", "$min min ago")
+    fun dxNotFound(call: String) = s("$call nicht gefunden", "$call not found")
+    val dxOpening get() = s("Suche …", "Looking up …")
+
     // ---- Locator-Werkzeuge -------------------------------------------------------
     val toolLoc get() = s("Locator & Peilung", "Locator & bearing")
     val toolLocSub get() = s("Locator ↔ Koordinaten, Entfernung, Peilung, Kompass", "Locator ↔ coordinates, distance, bearing, compass")
@@ -407,6 +439,8 @@ object Loc {
     val wxError get() = s("Funkwetter konnte nicht geladen werden. Bitte Internetverbindung prüfen.",
         "Could not load propagation data. Please check your connection.")
     val wxRetry get() = s("Erneut versuchen", "Retry")
+    val wxWidgetError get() = s("Keine Daten – tippen zum Öffnen", "No data – tap to open")
+    val wxWidgetStale get() = s("Daten evtl. veraltet", "Data may be outdated")
     val wxRefresh get() = s("Aktualisieren", "Refresh")
     fun wxUpdated(t: String) = s("Stand: $t", "Updated: $t")
     val wxStale get() = s("Daten evtl. veraltet – Quelle gerade nicht erreichbar.", "Data may be outdated – source currently unreachable.")

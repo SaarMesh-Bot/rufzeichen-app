@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import de.hamlookup.rufzeichen.data.local.QsoEntity
+import de.hamlookup.rufzeichen.data.remote.DxClusterDataSource
+import de.hamlookup.rufzeichen.data.remote.DxClusterResult
 import de.hamlookup.rufzeichen.data.remote.Propagation
 import de.hamlookup.rufzeichen.data.remote.PropagationDataSource
 import de.hamlookup.rufzeichen.data.model.Callsign
@@ -95,10 +97,11 @@ class SearchViewModel(
     }
 
     /** Look up a call sign (e.g. a related one) and hand back the first result. */
-    fun openCallsign(call: String, onResult: (Callsign) -> Unit) = viewModelScope.launch {
-        try {
-            repository.search(call).results.firstOrNull()?.let(onResult)
-        } catch (_: Exception) { }
+    fun openCallsign(call: String, onNotFound: () -> Unit = {}, onResult: (Callsign) -> Unit) = viewModelScope.launch {
+        val hit = try {
+            repository.search(call).results.firstOrNull()
+        } catch (_: Exception) { null }
+        if (hit != null) onResult(hit) else onNotFound()
     }
 }
 
@@ -236,6 +239,50 @@ class ToolsViewModel(
                 }
                 .onFailure {
                     _propagation.value = _propagation.value.copy(loading = false, error = true)
+                }
+        }
+    }
+
+    // ---- DX-Cluster ---------------------------------------------------------
+    private val dxSource = DxClusterDataSource()
+
+    data class DxFilter(val band: String? = null, val mode: String? = null, val continent: String? = null)
+
+    data class DxState(
+        val filter: DxFilter = DxFilter(),
+        val loading: Boolean = false,
+        val result: DxClusterResult? = null,
+        val error: Boolean = false,
+        val loadedAtMs: Long = 0L
+    )
+
+    private val _dx = MutableStateFlow(DxState())
+    val dx: StateFlow<DxState> = _dx.asStateFlow()
+    private var dxJob: kotlinx.coroutines.Job? = null
+
+    fun setDxFilter(filter: DxFilter) {
+        if (filter == _dx.value.filter) return
+        _dx.value = _dx.value.copy(filter = filter, result = null)
+        loadDx(force = true)
+    }
+
+    /** Reloads the spot list; skipped if younger than 30 s unless [force]. */
+    fun loadDx(force: Boolean = false) {
+        val cur = _dx.value
+        if (!force && (cur.loading || System.currentTimeMillis() - cur.loadedAtMs < 30_000L)) return
+        dxJob?.cancel()
+        _dx.value = cur.copy(loading = true, error = false)
+        val f = cur.filter
+        dxJob = viewModelScope.launch {
+            val url = settingsRepository.settings.first().backendUrl
+            dxSource.load(url, f.band, f.mode, f.continent)
+                .onSuccess { r ->
+                    if (_dx.value.filter == f) {
+                        _dx.value = _dx.value.copy(loading = false, result = r, loadedAtMs = System.currentTimeMillis())
+                    }
+                }
+                .onFailure {
+                    if (_dx.value.filter == f) _dx.value = _dx.value.copy(loading = false, error = true)
                 }
         }
     }

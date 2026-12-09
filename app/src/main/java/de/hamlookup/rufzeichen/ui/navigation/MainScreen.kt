@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import de.hamlookup.rufzeichen.data.local.QsoEntity
 import de.hamlookup.rufzeichen.ui.tools.QsoEntryDialog
+import de.hamlookup.rufzeichen.ui.tools.ToolPage
 import de.hamlookup.rufzeichen.ui.tools.ToolsScreen
 import de.hamlookup.rufzeichen.ui.detail.CallsignDetailContent
 import de.hamlookup.rufzeichen.ui.favorites.FavoritesScreen
@@ -50,14 +52,19 @@ private enum class Tab(val icon: ImageVector) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(factory: AppViewModelFactory) {
+fun MainScreen(
+    factory: AppViewModelFactory,
+    /** Tool page to open (e.g. from the home screen widget) and a counter to re-trigger it. */
+    toolRequest: Pair<ToolPage, Int>? = null
+) {
     val searchVm: SearchViewModel = viewModel(factory = factory)
     val favVm: FavoritesViewModel = viewModel(factory = factory)
     val settingsVm: SettingsViewModel = viewModel(factory = factory)
     val toolsVm: ToolsViewModel = viewModel(factory = factory)
     val settings by settingsVm.settings.collectAsStateWithLifecycle()
 
-    var tab by remember { mutableStateOf(Tab.Search) }
+    var tab by remember { mutableStateOf(if (toolRequest != null) Tab.Tools else Tab.Search) }
+    LaunchedEffect(toolRequest) { if (toolRequest != null) tab = Tab.Tools }
     var detail by remember { mutableStateOf<Callsign?>(null) }
     var qsoFor by remember { mutableStateOf<Callsign?>(null) }
     val ctx = LocalContext.current
@@ -90,7 +97,18 @@ fun MainScreen(factory: AppViewModelFactory) {
             when (tab) {
                 Tab.Search -> SearchScreen(searchVm, onOpenDetail = { detail = it })
                 Tab.Favorites -> FavoritesScreen(favVm, onOpenDetail = { detail = it })
-                Tab.Tools -> ToolsScreen(toolsVm)
+                Tab.Tools -> ToolsScreen(
+                    toolsVm,
+                    initialPage = toolRequest?.first ?: ToolPage.HUB,
+                    pageKey = toolRequest?.second ?: 0,
+                    onOpenCallsign = { call ->
+                        Toast.makeText(ctx, Loc.dxOpening, Toast.LENGTH_SHORT).show()
+                        searchVm.openCallsign(
+                            call,
+                            onNotFound = { Toast.makeText(ctx, Loc.dxNotFound(call), Toast.LENGTH_SHORT).show() }
+                        ) { detail = it }
+                    }
+                )
                 Tab.Settings -> SettingsScreen(settingsVm)
             }
         }
