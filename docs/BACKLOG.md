@@ -17,7 +17,7 @@
 - **v1.18.0 (35)** – am 15.11.2026 als Produktions-Release eingereicht (**vollständiger Roll-out**,
   nicht gestaffelt), zusammen mit 7 neuen Ländern, en-US/en-GB-Texten und Datensicherheit.
   v1.15.1 (32) vorher auf 100 % abgeschlossen. v1.17.0 (34) nur im internen Test (übersprungen).
-  Nach Freigabe: verwaltete Veröffentlichung → manuell „Veröffentlichen“.
+  **Live** (Produktion, vollständiger Roll-out, 21 Länder; Stand 09.12.2026: 138 Installationen auf v35 = 66,7 %).
 
 ## Geplant für 2.1
 
