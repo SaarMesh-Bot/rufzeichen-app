@@ -182,6 +182,12 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            Loc.ctyAttr,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
         Text(Loc.headAbout, style = MaterialTheme.typography.headlineSmall)

@@ -5,8 +5,8 @@ import de.hamlookup.rufzeichen.data.model.GermanLicenceClass
 
 /**
  * Offline call sign analysis. Splits a call sign into prefix / number / suffix,
- * derives the ITU country (DXCC entity) from the prefix, its continent and –
- * where an entity sits in a single zone – its nominal CQ/ITU zone, and for
+ * derives the DXCC entity from the prefix (AD1C country file, see [Dxcc]), its
+ * continent and – where it is unambiguous – its CQ/ITU zone, and for
  * German call signs the licence class and purpose from the official
  * "Rufzeichenplan" (BNetzA Vfg. 15/2025, gültig ab 01.04.2025).
  *
@@ -24,49 +24,13 @@ import de.hamlookup.rufzeichen.data.model.GermanLicenceClass
  */
 object CallsignAnalyzer {
 
+    /** Country data resolved for a call sign or prefix (from the bundled DXCC file). */
     private data class PrefixRange(
-        val prefix: String,
         val country: String,
         val code: String,
         val continent: String? = null,
         val cq: Int? = null,
         val itu: Int? = null
-    )
-
-    // Country resolution (longest-match). German blocks all map to DE.
-    private val prefixTable: List<PrefixRange> = listOf(
-        PrefixRange("DA", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DB", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("DC", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DD", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("DF", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DG", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("DH", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DJ", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("DK", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DL", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("DM", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DN", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("DO", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DP", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("DQ", "Deutschland", "DE", "EU", 14, 28), PrefixRange("DR", "Deutschland", "DE", "EU", 14, 28),
-        PrefixRange("OE", "Österreich", "AT", "EU", 15, 28),
-        PrefixRange("HB9", "Schweiz", "CH", "EU", 14, 28),
-        PrefixRange("HB0", "Liechtenstein", "LI", "EU", 14, 28),
-        PrefixRange("PA", "Niederlande", "NL", "EU", 14, 27), PrefixRange("PB", "Niederlande", "NL", "EU", 14, 27),
-        PrefixRange("PD", "Niederlande", "NL", "EU", 14, 27), PrefixRange("PE", "Niederlande", "NL", "EU", 14, 27),
-        PrefixRange("ON", "Belgien", "BE", "EU", 14, 27), PrefixRange("LX", "Luxemburg", "LU", "EU", 14, 27),
-        PrefixRange("F", "Frankreich", "FR", "EU", 14, 27), PrefixRange("G", "Großbritannien", "GB", "EU", 14, 27),
-        PrefixRange("M", "Großbritannien", "GB", "EU", 14, 27), PrefixRange("2E", "Großbritannien", "GB", "EU", 14, 27),
-        PrefixRange("EI", "Irland", "IE", "EU", 14, 27), PrefixRange("EJ", "Irland (Inseln)", "IE", "EU", 14, 27),
-        PrefixRange("LZ", "Bulgarien", "BG", "EU", 20, 28), PrefixRange("EA", "Spanien", "ES", "EU", 14, 37),
-        PrefixRange("CT", "Portugal", "PT", "EU", 14, 37), PrefixRange("I", "Italien", "IT", "EU", 15, 28),
-        PrefixRange("SP", "Polen", "PL", "EU", 15, 28), PrefixRange("OK", "Tschechien", "CZ", "EU", 15, 28),
-        PrefixRange("OM", "Slowakei", "SK", "EU", 15, 28), PrefixRange("HA", "Ungarn", "HU", "EU", 15, 28),
-        PrefixRange("HG", "Ungarn", "HU", "EU", 15, 28), PrefixRange("OZ", "Dänemark", "DK", "EU", 14, 18),
-        PrefixRange("SM", "Schweden", "SE", "EU", 14, 18), PrefixRange("LA", "Norwegen", "NO", "EU", 14, 18),
-        PrefixRange("OH", "Finnland", "FI", "EU", 15, 18), PrefixRange("SV", "Griechenland", "GR", "EU", 20, 28),
-        PrefixRange("TA", "Türkei", "TR", "AS", 20, 39), PrefixRange("UA", "Russland", "RU", null, null, null),
-        PrefixRange("UR", "Ukraine", "UA", "EU", 16, 29),
-        PrefixRange("K", "USA", "US", "NA", null, null), PrefixRange("N", "USA", "US", "NA", null, null),
-        PrefixRange("W", "USA", "US", "NA", null, null), PrefixRange("AA", "USA", "US", "NA", null, null),
-        PrefixRange("VE", "Kanada", "CA", "NA", null, null), PrefixRange("VA", "Kanada", "CA", "NA", null, null),
-        PrefixRange("JA", "Japan", "JP", "AS", 25, 45), PrefixRange("VK", "Australien", "AU", "OC", null, null),
-        PrefixRange("ZL", "Neuseeland", "NZ", "OC", 32, 60), PrefixRange("PY", "Brasilien", "BR", "SA", 11, null),
-        PrefixRange("LU", "Argentinien", "AR", "SA", 13, null), PrefixRange("ZS", "Südafrika", "ZA", "AF", 38, 57)
     )
 
     /** German licence class (A/E/N) + purpose code per Rufzeichenreihe (prefix+digit). */
@@ -241,5 +205,5 @@ object CallsignAnalyzer {
     }
 
     private fun lookupPrefix(base: String): PrefixRange? =
-        prefixTable.filter { base.startsWith(it.prefix) }.maxByOrNull { it.prefix.length }
+        Dxcc.lookup(base)?.let { m -> PrefixRange(m.name, m.code, m.continent, m.cq, m.itu) }
 }

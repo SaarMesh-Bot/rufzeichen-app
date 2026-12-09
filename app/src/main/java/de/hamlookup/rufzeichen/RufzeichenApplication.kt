@@ -30,6 +30,10 @@ class RufzeichenApplication : Application() {
             osmdroidTileCache = java.io.File(cacheDir, "osm_tiles")
         }
 
+        // DXCC country file: register and pre-parse off the main thread.
+        de.hamlookup.rufzeichen.data.analyzer.Dxcc.init(this)
+        Thread { de.hamlookup.rufzeichen.data.analyzer.Dxcc.ensureLoaded() }.start()
+
         val db = AppDatabase.get(this)
         settingsRepository = SettingsRepository(this)
         callsignRepository = CallsignRepository(

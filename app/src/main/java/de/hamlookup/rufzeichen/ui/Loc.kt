@@ -195,6 +195,10 @@ object Loc {
         "Geodata © OpenStreetMap contributors (ODbL). The QTH locator is derived on the " +
             "server from the address via OpenStreetMap/Nominatim."
     )
+    val ctyAttr get() = s(
+        "Länder-/DXCC-Zuordnung: CTY Country Files von Jim Reisert, AD1C (country-files.com), MIT-Lizenz.",
+        "Country/DXCC data: CTY country files by Jim Reisert, AD1C (country-files.com), MIT licence."
+    )
     val headAbout get() = s("Über", "About")
     fun versionLine(v: String) = s("Version $v", "Version $v")
     val developedBy get() = s("Entwickelt von Mathias Kasper", "Developed by Mathias Kasper")
