@@ -12,7 +12,7 @@
   Produktion ist aktuell nur in **14 Ländern** ausgerichtet (BE, DE, DK, FR, GR, NL, NO, PL, PT, SE,
   CH, ES, CZ, AT) – u. a. USA, Kanada, Finnland, Ungarn, Litauen, Rumänien fehlen. Klären, ob gewollt.
 - Play-Hinweise zu v32 (keine Blocker): veraltete Edge-to-Edge-APIs, R8-Optimierung weiter ausbaubar,
-  native Debug-Symbole fehlen. Frist Arbeitsspeicher-/DEX-Standards: **Feb. 2027**.
+  native Debug-Symbole fehlen. Frist Arbeitsspeicher-/DEX-Standards: **Feb. 2027** – geprüft 09.12.2026, erfüllt (s. u.).
 
 - **v1.18.0 (35)** – am 15.11.2026 als Produktions-Release eingereicht (**vollständiger Roll-out**,
   nicht gestaffelt), zusammen mit 7 neuen Ländern, en-US/en-GB-Texten und Datensicherheit.
@@ -83,7 +83,13 @@
 
 ## Später (evtl. AGP-Upgrade)
 
-- [ ] Android Gradle Plugin 9.0 (von Play empfohlen, bringt weitere R8-Optimierungen) – eigener Schritt.
+- [x] **AGP 9** in v1.18.1 (36), 09.12.2026: AGP 9.5.3 mit eingebautem Kotlin (kotlin-android-Plugin
+      entfernt, `kotlinOptions` → `kotlin { compilerOptions }`), Gradle 9.6.0, Kotlin 2.4.21, KSP 2.3.15,
+      Room 2.8.5. Room-Schema-Hash unverändert (v35 = v36), DEX 3,35 MB (vorher 3,45 MB).
+- [x] **Play-Anforderungen 02/2027 geprüft** (09.12.2026): DEX-Regel (25 % Optimierung/Verschleierung/
+      Verkleinerung) gilt erst ab 10 MB DEX → App hat 3,35 MB, nicht betroffen. 16-KB-Seiten: beide
+      nativen Libs (androidx.graphics.path, datastore_shared_counter) auf allen ABIs 16-KB-ausgerichtet.
+      Speicher-/Bitmap-Grenzwerte: in Android Vitals im Blick behalten (P90 im Feld).
 
 ## Erledigt
 
